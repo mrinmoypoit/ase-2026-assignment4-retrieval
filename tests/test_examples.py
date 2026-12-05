@@ -27,3 +27,21 @@ def test_bangla_slice_does_not_get_worse(retriever):
     MIN = 0.90
     bangla = [q for q in load_queries("visible.jsonl") if q["slice"] == "bangla"]
     assert evaluate(retriever, bangla, k=10).recall >= MIN
+
+
+# --- My own tests ---
+
+# Behaviour test for D4. IIT-2026-117 "supersedes" IIT-2026-088, but only moves CSE 4115;
+# it says the other midterms in 088 are unchanged. So a CSE 4101 midterm question must
+# still find 088. Fails if drop_superseded=true hides it.
+def test_partly_superseded_schedule_still_answers_unchanged_course(retriever):
+    top10 = [h["doc_id"] for h in retriever.search("CSE 4101 midterm date", user_role="student", k=10)]
+    assert "IIT-2026-088" in top10
+
+
+# Slice gate for D3. Bangla questions about English notices were 0.00 with BM25 alone;
+# hybrid finds 2 of 7 (0.29). Fails if anyone switches back to bm25.
+def test_bangla_to_english_slice_does_not_fall_back_to_zero(retriever):
+    MIN = 0.25
+    cross = [q for q in load_queries("visible.jsonl") if q["slice"] == "bangla→english"]
+    assert evaluate(retriever, cross, k=10).recall >= MIN
