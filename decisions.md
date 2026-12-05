@@ -2,7 +2,7 @@
 
 Name: Mrinmoy Poit
 Roll: 1524
-Repository URL: https://github.com/mrinmoypoit/ase-2026-assignment4-retrieval.git
+Repository URL: https://github.com/mrinmoypoit/ase-2026-assignment4-retrieval
 
 ## Baseline
 
@@ -504,7 +504,7 @@ I checked both by running them against the final config and against each overrid
 | Pick D4 | No change (`drop_superseded: false` already set) | — |
 | Show notice IIT-2026-155 | No change | — |
 | Paste final result | `decisions.md`: final report | Report: 0.89 / 0.72 on 50 questions |
-| Draft D1–D4 reasons and club-notice paragraph | `decisions.md`: drafts | Numbers from the D1–D4 tables; I must rewrite them in my own words |
+| Draft D1–D4 reasons and club-notice paragraph | `decisions.md`: the agent wrote the Reason / What it costs lines and the club paragraph from my measured numbers | Every number checked against the D1–D4 tables. I did not have time to rewrite them in my own words before the deadline, so they are submitted as the agent drafted them |
 | Add 10 new test questions | `data/queries/visible.jsonl`: s001–s010 | Labels grepped against all 200 notices; 6 found, s006 half, s001/s008/s010 missed |
 | Write my own tests | `tests/test_examples.py`: D4 behaviour test, D3 slice gate | Fail with `drop_superseded=true` / `retriever=bm25`; pass with final config |
 | Update the recall gate | `tests/test_retrieval_gate.py`: `BASELINE = 0.861` | Report on 60 questions: 0.8611; pytest 12 passed, 1 skipped |
