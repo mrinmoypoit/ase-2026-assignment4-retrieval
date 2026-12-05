@@ -490,15 +490,26 @@ I checked both by running them against the final config and against each overrid
 
 ## Agent log
 
-| What I asked the agent for | Test or number I checked first | What I checked after |
-|----------------------------|--------------------------------|----------------------|
-| Install requirements, run the baseline report and `pytest -q`, paste the baseline here | — (setup only, no code changed) | Baseline Recall@10 0.76 / MRR 0.67; tests 10 passed, 1 skipped |
-| Run the three D1 tokenizer options (`words`, `stem`, `ngrams`) with `--compare baseline`, tabulate them | Baseline Recall@10 0.76 / MRR 0.67 | All three: Recall@10 0.77; ngrams MRR 0.71 but no-answer 0.00 and stale 0.13. config.yaml not changed |
-| Run the D2 chunking options (`heading`, `heading` + `add_title`) on top of `tokenizer: stem`, with `--compare baseline`, tabulate them | Reference (stem + whole): Recall@10 0.77 / MRR 0.67 | heading: 0.81 / 0.72; heading + add_title: 0.81 / 0.70 but no-answer 0.00, stale 0.07. config.yaml not changed |
-| Run the D3 retriever options (`dense`, `hybrid`) on top of stem + heading, with `--compare baseline`, tabulate them | Reference (bm25): Recall@10 0.81 / MRR 0.72, bangla→english 0.00 | dense 0.86 / 0.71, hybrid 0.89 / 0.72; both no-answer 0.00; bangla→english 0.50 / 0.33; reran to confirm ~9 ms/query. config.yaml not changed |
-| Run D4 with and without `drop_superseded=true` (`--misses`), list questions lost, show the new and old notices | With false: Recall@10 0.89, stale 0.11, 5 misses | With true: Recall@10 0.87, stale 0.00, q031 newly missed (IIT-2026-088 hidden by IIT-2026-117). config.yaml not changed |
-| Run the final report with `--compare baseline` and paste it under Final result | Final config.yaml: stem, heading, no title, hybrid, keep old notices | Recall@10 0.89 (+0.13), MRR 0.72 (+0.05), no-answer 0.00, stale 0.11 |
-| Write two tests in `tests/test_examples.py` (D4 behaviour, D3 slice gate) | Ran each against the setting it guards: fails with `drop_superseded=true` / `retriever=bm25` | Both pass with the final config |
-| Add s001–s010 to `data/queries/visible.jsonl` | Grepped all notices for each key fact to check the labels | Final config: 6 found, s006 half, s001/s008/s010 missed (reasons above) |
-| Set `BASELINE` in `tests/test_retrieval_gate.py` | Measured Recall@10 on 60 questions: 0.8611 | `BASELINE = 0.861`; `pytest -q`: 12 passed, 1 skipped |
-| Draft the I chose / Reason / What it costs lines and the club-notice paragraph | Numbers from the D1–D4 tables | I still need to rewrite these in my own words |
+| What I asked for | What the agent changed | What was checked |
+|---|---|---|
+| Install requirements, run baseline and tests | Created `.venv/`; saved `results/baseline.json` (dense install first failed: disk full, retried later) | Report: Recall@10 0.76, MRR 0.67; pytest 10 passed, 1 skipped |
+| Set up `decisions.md`, paste baseline | `decisions.md`: baseline report pasted, sections ordered | — |
+| Run D1 tokenizer options | `decisions.md`: D1 table | Report: all three Recall@10 0.77; ngrams MRR 0.71, stale 0.13 |
+| Pick D1 | `config.yaml`: `tokenizer: stem` | Report 0.77 / 0.67, stale 0.04; pytest passed |
+| Run D2 chunking options | `decisions.md`: D2 table | Report: heading 0.81 / 0.72; + add_title 0.81 / 0.70, stale 0.07 |
+| Pick D2 | `config.yaml`: `chunker: heading` (`add_title` stays false) | Report 0.81 / 0.72; pytest passed |
+| Run D3 retriever options, explain CI impact | `decisions.md`: D3 table | Report: dense 0.86, hybrid 0.89; bangla→english 0.50 / 0.33; reran for ~9 ms/query |
+| Pick D3 | `config.yaml`: `retriever: hybrid` | CI rule picks `requirements-dense.txt`; report 0.89 / 0.72; pytest passed |
+| Run D4, show the notices behind lost questions | `decisions.md`: D4 table | Report: drop_superseded=true 0.87, q031 lost (IIT-2026-088 hidden by 117) |
+| Pick D4 | No change (`drop_superseded: false` already set) | — |
+| Show notice IIT-2026-155 | No change | — |
+| Paste final result | `decisions.md`: final report | Report: 0.89 / 0.72 on 50 questions |
+| Draft D1–D4 reasons and club-notice paragraph | `decisions.md`: drafts | Numbers from the D1–D4 tables; I must rewrite them in my own words |
+| Add 10 new test questions | `data/queries/visible.jsonl`: s001–s010 | Labels grepped against all 200 notices; 6 found, s006 half, s001/s008/s010 missed |
+| Write my own tests | `tests/test_examples.py`: D4 behaviour test, D3 slice gate | Fail with `drop_superseded=true` / `retriever=bm25`; pass with final config |
+| Update the recall gate | `tests/test_retrieval_gate.py`: `BASELINE = 0.861` | Report on 60 questions: 0.8611; pytest 12 passed, 1 skipped |
+| List notices for writing questions | No change | — |
+| GitHub push commands | No change | — |
+| Append my own s001–s010 | Not done: message had placeholders only | — |
+| Re-check gate and tests | No change (`BASELINE` already 0.861) | pytest 12 passed, 1 skipped; `test_permission.py` unchanged |
+| Write this agent log | `decisions.md`: Agent log | — |
