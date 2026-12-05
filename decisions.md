@@ -1,8 +1,8 @@
 # Decision record
 
-Name:
-Roll:
-Repository URL:
+Name: Mrinmoy Poit
+Roll: 1524
+Repository URL: https://github.com/mrinmoypoit/ase-2026-assignment4-retrieval.git
 
 ## Baseline
 
